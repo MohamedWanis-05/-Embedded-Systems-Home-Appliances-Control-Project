@@ -139,9 +139,14 @@
 #define INT_UART1           6   /* IRQ number of UART1 */
 
 /* ------------------------------------------------------------------------ */
-/* Compiler-portable interrupt helpers (Keil ARMCC 5, ARMCLANG, GCC, TI)     */
+/* Compiler-portable interrupt helpers (IAR, Keil ARMCC 5, ARMCLANG, GCC, TI) */
 /* ------------------------------------------------------------------------ */
-#if defined(__CC_ARM)
+#if defined(__ICCARM__)
+  #include <intrinsics.h>
+  #define IRQ_DISABLE()  __disable_interrupt()
+  #define IRQ_ENABLE()   __enable_interrupt()
+  #define WAIT_FOR_IRQ() __WFI()
+#elif defined(__CC_ARM)
   #define IRQ_DISABLE()  __disable_irq()
   #define IRQ_ENABLE()   __enable_irq()
   #define WAIT_FOR_IRQ() __wfi()

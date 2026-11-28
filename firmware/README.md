@@ -68,13 +68,31 @@ firmware/
   src/adc_temp.c       ADC0 SS3 on AIN0, 64x hardware averaging
   src/gpio_io.c        relay outputs, door input
   src/logic.c          line assembly, parser, temp conversion, alarm, debounce
-  startup/             vector table + linker script (GCC build only)
+  startup/             startup_iar.c (IAR), startup_gcc.c + linker script (GCC)
   tests/test_logic.c   PC unit tests for logic.c
 ```
 
 ## Building
 
-### Keil µVision (course default)
+### IAR Embedded Workbench for ARM (EWARM)
+
+1. *Project → Create New Project* → toolchain **ARM** → template **Empty project**.
+2. Add every file in `src/` **and `startup/startup_iar.c`** (not `startup_gcc.c`).
+3. *Project → Options*:
+   * **General Options → Target → Device**: `TexasInstruments TM4C123GH6PM`.
+   * **C/C++ Compiler → Preprocessor → Additional include directories**:
+     `$PROJ_DIR$\inc` (adjust to where `inc/` is).
+   * **Debugger → Setup → Driver**: **TI Stellaris**.
+   * **Debugger → Download**: tick **Use flash loader(s)** (and *Verify download*).
+4. Plug in the LaunchPad's **DEBUG** USB port (power switch on *DEBUG*).
+5. *Project → Download and Debug* (Ctrl+D), then *Go* (F5). To run without
+   the debugger, stop the session and press the board's RESET button.
+
+Windows needs the **Stellaris ICDI** driver. If Device Manager shows
+"In-Circuit Debug Interface" with a warning sign, install the driver from TI
+(package `SW-ICDI-DRIVERS`).
+
+### Keil µVision
 
 1. New project → device **TM4C123GH6PM**. In *Manage Run-Time Environment*
    tick **CMSIS → CORE** and **Device → Startup**.
