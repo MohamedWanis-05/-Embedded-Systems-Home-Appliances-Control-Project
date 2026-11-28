@@ -129,6 +129,15 @@ void uart1_send_line(const char *s)
     tx_kick();
 }
 
+void uart1_flush(void)
+{
+    while (tx_tail != tx_head) {
+        tx_kick();
+    }
+    while (UART_FR(UART1_BASE) & UART_FR_BUSY) {
+    }
+}
+
 void UART1_Handler(void)
 {
     uint32_t status = UART_MIS(UART1_BASE);

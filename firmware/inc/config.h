@@ -13,6 +13,14 @@
 #define BT_BAUD                 9600UL
 
 /*
+ * Baud-rate finder. Set to 1, flash, run, and connect the phone terminal:
+ * the board repeats "BAUD=<rate>" at 9600, 19200, 38400, 57600 and 115200
+ * in turn. The one line you can read is the HC-05's speed: put that value
+ * in BT_BAUD above and set this back to 0. Normal operation is off while 1.
+ */
+#define BT_BAUD_SCAN            0
+
+/*
  * Relay module input polarity.
  * Most 2-channel 5 V relay modules (the blue boards with optocouplers) switch
  * ON when IN is pulled LOW. Set to 0 if your module switches ON with IN HIGH.

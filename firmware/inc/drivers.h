@@ -28,6 +28,7 @@ int  uart1_getc(void);                 /* next received byte, or -1 if none */
 void uart1_putc(char c);               /* queued; blocks only if TX buffer full */
 void uart1_puts(const char *s);
 void uart1_send_line(const char *s);   /* s + "\n" */
+void uart1_flush(void);                /* wait until everything queued is sent */
 
 /* adc_temp.c (LM35 on PE3/AIN0) ------------------------------------------ */
 void     adc_temp_init(void);

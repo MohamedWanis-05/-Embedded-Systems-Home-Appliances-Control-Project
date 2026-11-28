@@ -85,6 +85,7 @@
 
 #define UART_FR_TXFF        (1UL << 5)
 #define UART_FR_RXFE        (1UL << 4)
+#define UART_FR_BUSY        (1UL << 3)
 #define UART_LCRH_WLEN_8    (0x3UL << 5)
 #define UART_LCRH_FEN       (1UL << 4)
 #define UART_CTL_UARTEN     (1UL << 0)

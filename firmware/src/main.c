@@ -124,6 +124,39 @@ static void handle_line(const char *line)
     }
 }
 
+/* ---------------- Baud-rate finder (BT_BAUD_SCAN = 1) ------------------- */
+#if BT_BAUD_SCAN
+static void wait_ms(uint32_t ms)
+{
+    uint32_t start = millis();
+    while ((uint32_t)(millis() - start) < ms) {
+        WAIT_FOR_IRQ();
+    }
+}
+
+static void baud_scan_forever(void)
+{
+    static const uint32_t rates[] = { 9600UL, 19200UL, 38400UL, 57600UL, 115200UL };
+    char msg[24];
+    size_t i, n;
+    int k;
+
+    for (;;) {
+        for (i = 0U; i < sizeof(rates) / sizeof(rates[0]); i++) {
+            uart1_init(rates[i]);
+            n = append(msg, 0U, "BAUD=");
+            (void)fmt_int(&msg[n], (int32_t)rates[i]);
+            for (k = 0; k < 3; k++) {
+                uart1_send_line(msg);
+                uart1_flush();
+                wait_ms(400U);
+            }
+        }
+        wait_ms(1500U);   /* gap so each round is easy to tell apart */
+    }
+}
+#endif
+
 /* ---------------- Main -------------------------------------------------- */
 int main(void)
 {
@@ -143,6 +176,10 @@ int main(void)
     g_alarm = 0;
 
     IRQ_ENABLE();
+
+#if BT_BAUD_SCAN
+    baud_scan_forever();
+#endif
 
     now = millis();
     t_sample = now;
