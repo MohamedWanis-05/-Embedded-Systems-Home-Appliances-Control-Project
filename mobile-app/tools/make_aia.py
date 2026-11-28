@@ -42,87 +42,130 @@ V = dict(Button=7, Label=5, HorizontalArrangement=3, VerticalArrangement=3,
          TextBox=14, ListPicker=9, ListView=10, Clock=4, BluetoothClient=8,
          Notifier=6, TinyDB=3)
 
-BLUE, RED, GREEN, GREY, WHITE = "&HFF3F51B5", "&HFFD32F2F", "&HFF2E7D32", "&HFF616161", "&HFFFFFFFF"
+# Palette
+BLUE, BLUE_DARK = "&HFF3F51B5", "&HFF303F9F"
+RED, GREEN, GREY = "&HFFE53935", "&HFF43A047", "&HFF757575"
+TEXT, MUTED = "&HFF212121", "&HFF757575"
+WHITE, PAGE = "&HFFFFFFFF", "&HFFECEFF1"
+OK_BG, OK_FG = "&HFFE8F5E9", "&HFF2E7D32"
 FILL = "-2"   # fill parent
 
 
-def label(name, text, size=16, bold=False, color=None, **kw):
-    p = dict(Text=text, FontSize=size)
+def pct(n):
+    """App Inventor stores 'n percent of the screen' as -1000 - n."""
+    return str(-1000 - n)
+
+
+def label(name, text, size=16, bold=False, color=TEXT, **kw):
+    p = dict(Text=text, FontSize=size, TextColor=color)
     if bold:
         p["FontBold"] = "True"
-    if color:
-        p["TextColor"] = color
     p.update(kw)
     return comp("Label", name, V["Label"], **p)
 
 
-def button(name, text, color=BLUE, width=None):
-    p = dict(Text=text, BackgroundColor=color, TextColor=WHITE, FontBold="True", Shape="1")
+def button(name, text, color=BLUE, width=None, size=16):
+    p = dict(Text=text, BackgroundColor=color, TextColor=WHITE, FontBold="True",
+             FontSize=size, Shape="1", Height="48")
     if width:
         p["Width"] = width
     return comp("Button", name, V["Button"], **p)
 
 
 def row(name, children, **kw):
-    p = dict(Width=FILL, AlignVertical="2")
+    p = dict(Width=FILL, AlignVertical="2", AlignHorizontal="3")
     p.update(kw)
     return comp("HorizontalArrangement", name, V["HorizontalArrangement"], children, **p)
 
 
-def spacer(name):
-    return label(name, "", size=8)
+def gap(name, h=12):
+    """Vertical space between cards."""
+    return label(name, "", 4, Height=str(h), Width=FILL)
+
+
+def hgap(name, w=2):
+    """Horizontal space between buttons (w percent)."""
+    return label(name, "", 4, Width=pct(w))
+
+
+def card(name, title, children):
+    """White box, 94% wide, with a small grey heading."""
+    inner = [label(name + "Title", title, 13, bold=True, color=MUTED, Width=FILL)] + children
+    return comp("VerticalArrangement", name, V["VerticalArrangement"], inner,
+                Width=pct(94), BackgroundColor=WHITE, AlignHorizontal="3")
+
+
+def pad(name, h=6):
+    return label(name, "", 4, Height=str(h), Width=FILL)
 
 
 components = [
-    # Connection
-    row("RowConnect", [
-        comp("ListPicker", "LstConnect", V["ListPicker"], Text="Connect", Title="Choose HC-05",
-             BackgroundColor=BLUE, TextColor=WHITE, FontBold="True", Shape="1", Width=FILL),
-        label("GapConnect", " ", size=8),
-        button("BtnDisconnect", "Disconnect", GREY, width=FILL),
-    ]),
-    label("LblConn", "Not connected", 14, color=GREY),
-    spacer("Gap1"),
+    gap("GapTop", 10),
 
-    # Temperature
-    label("HdrTemp", "Room temperature", 14, color=GREY),
-    label("LblTemp", "-- °C", 40, bold=True),
-    label("LblAlarm", "Temperature normal", 16, bold=True, color=GREEN),
-    row("RowLimit", [
-        comp("TextBox", "TxtLimit", V["TextBox"], Hint="Limit °C", NumbersOnly="True", Width="110"),
-        button("BtnSetLimit", "Set limit"),
-        label("GapLimit", "  ", size=8),
-        label("LblLimit", "Limit: -- °C", 16),
+    # ---- Connection -------------------------------------------------------
+    card("CardConn", "  BLUETOOTH", [
+        row("RowConnect", [
+            comp("ListPicker", "LstConnect", V["ListPicker"], Text="Connect", Title="Choose the HC-05",
+                 BackgroundColor=BLUE, TextColor=WHITE, FontBold="True", FontSize="16",
+                 Shape="1", Height="48", Width=pct(44)),
+            hgap("GapConnect", 3),
+            button("BtnDisconnect", "Disconnect", GREY, width=pct(44)),
+        ]),
+        label("LblConn", "Not connected", 14, color=MUTED, TextAlignment="1", Width=FILL),
+        pad("PadConn"),
     ]),
-    spacer("Gap2"),
+    gap("Gap1"),
 
-    # Lamp
-    row("RowLamp", [
-        label("LblLamp", "Lamp: OFF", 20, bold=True, Width=FILL),
-        button("BtnLampOn", "ON", GREEN),
-        label("GapLamp", " ", size=8),
-        button("BtnLampOff", "OFF", RED),
+    # ---- Temperature ------------------------------------------------------
+    card("CardTemp", "  ROOM TEMPERATURE", [
+        label("LblTemp", "-- \u00b0C", 48, bold=True, TextAlignment="1", Width=FILL),
+        label("LblAlarm", "Temperature normal", 15, bold=True, color=OK_FG,
+              BackgroundColor=OK_BG, TextAlignment="1", Width=pct(80), Height="34"),
+        pad("PadTemp1", 8),
+        row("RowLimit", [
+            comp("TextBox", "TxtLimit", V["TextBox"], Hint="Limit \u00b0C", NumbersOnly="True",
+                 FontSize="16", Width=pct(28)),
+            hgap("GapLimit1", 2),
+            button("BtnSetLimit", "Set limit", width=pct(30)),
+            hgap("GapLimit2", 2),
+            label("LblLimit", "Limit: -- \u00b0C", 16, bold=True, Width=pct(30), TextAlignment="1"),
+        ]),
+        pad("PadTemp2"),
     ]),
-    spacer("Gap3"),
+    gap("Gap2"),
 
-    # Plug
-    row("RowPlug", [
-        label("LblPlug", "Plug: OFF", 20, bold=True, Width=FILL),
-        button("BtnPlugOn", "ON", GREEN),
-        label("GapPlug", " ", size=8),
-        button("BtnPlugOff", "OFF", RED),
+    # ---- Appliances -------------------------------------------------------
+    card("CardDev", "  APPLIANCES", [
+        row("RowLamp", [
+            label("LblLamp", "Lamp: OFF", 20, bold=True, Width=pct(44)),
+            button("BtnLampOn", "ON", GREEN, width=pct(22)),
+            hgap("GapLamp", 3),
+            button("BtnLampOff", "OFF", RED, width=pct(22)),
+        ]),
+        pad("PadDev1", 8),
+        row("RowPlug", [
+            label("LblPlug", "Plug: OFF", 20, bold=True, Width=pct(44)),
+            button("BtnPlugOn", "ON", GREEN, width=pct(22)),
+            hgap("GapPlug", 3),
+            button("BtnPlugOff", "OFF", RED, width=pct(22)),
+        ]),
+        pad("PadDev2"),
     ]),
-    spacer("Gap4"),
+    gap("Gap3"),
 
-    # Door
-    label("LblDoor", "Door: --", 20, bold=True),
-    row("RowLogHeader", [
-        label("HdrLog", "Door log (newest first)", 14, color=GREY, Width=FILL),
-        button("BtnClearLog", "Clear", GREY),
+    # ---- Door -------------------------------------------------------------
+    card("CardDoor", "  DOOR", [
+        row("RowDoor", [
+            label("LblDoor", "--", 24, bold=True, Width=pct(60)),
+            button("BtnClearLog", "Clear log", GREY, width=pct(28), size=14),
+        ]),
+        label("HdrLog", "History (newest first)", 13, color=MUTED, Width=FILL),
+        comp("ListView", "LvLog", V["ListView"], Width=FILL, Height="260", FontSize="15",
+             BackgroundColor=WHITE, TextColor=TEXT),
     ]),
-    comp("ListView", "LvLog", V["ListView"], Width=FILL, Height="300", FontSize="14"),
+    gap("GapBottom", 16),
 
-    # Non-visible
+    # ---- Non-visible ------------------------------------------------------
     comp("BluetoothClient", "BT", V["BluetoothClient"]),
     comp("Clock", "ClkPoll", V["Clock"], TimerInterval="100", TimerAlwaysFires="False"),
     comp("Clock", "ClkTime", V["Clock"], TimerEnabled="False"),
@@ -137,10 +180,10 @@ form = {
     "Properties": {
         "$Name": "Screen1", "$Type": "Form", "$Version": "31", "Uuid": "0",
         "AppName": PROJECT, "Title": "Smart Home Control",
-        "AlignHorizontal": "3", "Scrollable": "True", "Sizing": "Responsive",
+        "AlignHorizontal": "3", "Scrollable": "True", "BackgroundColor": PAGE, "Sizing": "Responsive",
         "ShowListsAsJson": "True", "ActionBar": "True",
         "Theme": "AppTheme.Light.DarkActionBar",
-        "PrimaryColor": BLUE, "PrimaryColorDark": "&HFF303F9F", "AccentColor": "&HFFFF4081",
+        "PrimaryColor": BLUE, "PrimaryColorDark": BLUE_DARK, "AccentColor": "&HFFFF4081",
         "VersionCode": "1", "VersionName": "1.0",
         "$Components": components,
     },
@@ -276,6 +319,12 @@ def empty_list():
 
 def insert(lst, index, value):
     return b("lists_insert_item", values={"LIST": lst, "INDEX": num(index), "ITEM": value})
+
+
+def rgb(r, g, bl):
+    lst = b("lists_create_with", values={"ADD0": num(r), "ADD1": num(g), "ADD2": num(bl)},
+            mutation='<mutation items="3"></mutation>')
+    return b("color_make_color", values={"COLORLIST": lst})
 
 
 def color(kind):
@@ -453,7 +502,7 @@ status_body = seq(
     gset("fields", split(VAL, txt(","))),
     pcall("showLamp", ["v"], fcall("field", ["i"], num(1))),
     pcall("showPlug", ["v"], fcall("field", ["i"], num(2))),
-    setp("LblDoor", "Text", join(txt("Door: "), fcall("field", ["i"], num(3)))),
+    pcall("showDoor", ["state"], fcall("field", ["i"], num(3))),
     setp("LblTemp", "Text", join(fcall("field", ["i"], num(4)), txt(DEG))),
     pcall("showAlarm", ["v"], fcall("field", ["i"], num(5))),
     setp("LblLimit", "Text", join(txt("Limit: "), fcall("field", ["i"], num(6)), txt(DEG))),
@@ -489,16 +538,26 @@ place(proc, "showPlug", ["v"],
 
 place(proc, "showAlarm", ["v"],
       if_(eq_text(lvar("v"), txt("1")),
-          seq(setp("LblAlarm", "Text", txt("⚠ Temperature above limit!")),
-              setp("LblAlarm", "TextColor", color("red")),
+          seq(setp("LblAlarm", "Text", txt("\u26a0 Temperature above limit!")),
+              setp("LblAlarm", "BackgroundColor", rgb(229, 57, 53)),
+              setp("LblAlarm", "TextColor", rgb(255, 255, 255)),
               call("Notifier1", "ShowAlert", txt("ALERT: temperature is above the limit!"))),
           seq(setp("LblAlarm", "Text", txt("Temperature normal")),
-              setp("LblAlarm", "TextColor", color("dark_gray")))),
-      height=260)
+              setp("LblAlarm", "BackgroundColor", rgb(232, 245, 233)),
+              setp("LblAlarm", "TextColor", rgb(46, 125, 50)))),
+      height=300)
+
+# showDoor(state): OPEN in red, CLOSED in green
+place(proc, "showDoor", ["state"], seq(
+    setp("LblDoor", "Text", lvar("state")),
+    if_(eq_text(lvar("state"), txt("OPEN")),
+        setp("LblDoor", "TextColor", rgb(229, 57, 53)),
+        setp("LblDoor", "TextColor", rgb(46, 125, 50))),
+), height=200)
 
 # doorChanged(state): show it, add a time-stamped entry at the top, save
 place(proc, "doorChanged", ["state"], seq(
-    setp("LblDoor", "Text", join(txt("Door: "), lvar("state"))),
+    pcall("showDoor", ["state"], lvar("state")),
     insert(gvar("doorLog"), 1,
            join(call("ClkTime", "FormatDateTime", call("ClkTime", "Now"), txt("dd/MM/yyyy  HH:mm:ss")),
                 txt("   Door "), lvar("state"))),
