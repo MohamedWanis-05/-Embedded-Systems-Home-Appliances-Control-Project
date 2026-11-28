@@ -15,3 +15,4 @@ TM4C123GH6PM board, over Bluetooth (HC-05).
 | Folder       | Contents |
 |--------------|----------|
 | `firmware/`  | TM4C123GH6PM firmware (C). Pin map, protocol and build steps are in [`firmware/README.md`](firmware/README.md). |
+| `mobile-app/` | MIT App Inventor app (`HomeControl.aia`). See [`mobile-app/README.md`](mobile-app/README.md). |
