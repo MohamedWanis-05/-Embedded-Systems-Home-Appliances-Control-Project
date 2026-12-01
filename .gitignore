@@ -1,0 +1,32 @@
+# GCC build output
+firmware/build/
+
+# Keil uVision
+*.uvguix.*
+*.uvoptx
+Listings/
+Objects/
+*.axf
+*.lst
+*.o
+*.d
+*.crf
+*.dep
+*.htm
+*.lnp
+*.map
+*.sct
+*.bak
+JLinkLog.txt
+
+# Code Composer Studio
+Debug/
+Release/
+.settings/
+.launches/
+targetConfigs/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
